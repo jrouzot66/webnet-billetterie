@@ -10,7 +10,8 @@ spring:
 
   profiles:
     # Profil utilisé quand aucun n'est demandé (≈ APP_ENV=dev par défaut dans .env).
-    # En production, on lancera avec SPRING_PROFILES_ACTIVE=prod, qui remplace ce défaut.
+    # Sans danger en production : le support Docker Compose n'est pas dans le jar, donc un jar lancé
+    # sans SPRING_PROFILES_ACTIVE n'a aucune base et refuse de démarrer, au lieu de tourner en dev.
     default: dev
 
   jpa:

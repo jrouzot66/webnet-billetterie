@@ -143,8 +143,8 @@
 		<!-- Support Docker Compose (WJ-10) : au démarrage, Spring lit compose.yaml, lance les services
 		     (docker compose up), attend qu'ils soient prêts et se connecte tout seul à Postgres et RabbitMQ
 		     en lisant les ports et identifiants des conteneurs. Aucune URL de connexion à écrire.
-		     Coupé automatiquement sous JUnit, et à la main dans TestBilletterieApplication (spring-boot:test-run) :
-		     dans les deux cas, Testcontainers prend le relais.
+		     Activé seulement en profil dev (application-dev.yml) ; les tests et spring-boot:test-run utilisent
+		     le profil test et Testcontainers.
 		     Le plugin spring-boot-maven-plugin l'exclut du jar de production (excludeDockerCompose, actif par défaut). -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -241,6 +241,20 @@
 	<build>
 		<plugins>
 			<!-- Fournit spring-boot:run, et empaquette l'appli en un seul jar exécutable -->
+			<!-- Déclare explicitement le générateur de métadonnées de configuration : à partir de Java 23,
+			     javac n'exécute plus les processeurs d'annotations trouvés seulement sur le classpath. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.springframework.boot</groupId>
+							<artifactId>spring-boot-configuration-processor</artifactId>
+						</path>
+					</annotationProcessorPaths>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>

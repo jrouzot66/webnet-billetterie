@@ -46,8 +46,10 @@ Postgres écoute sur 5433 et non 5432 pour cohabiter avec un autre Postgres loca
 | `src/main/resources/application-dev.yml` | poste de dev : Docker Compose, Mailpit, logs détaillés | `config/packages/dev/` |
 | `src/test/resources/application-test.yml` | tests : conteneurs jetables, jamais la base de dev | `config/packages/test/` + `.env.test` |
 
-- Le profil `dev` est actif par défaut. Pour en choisir un autre : `./mvnw spring-boot:run -Dspring-boot.run.profiles=…` ou la variable `SPRING_PROFILES_ACTIVE`.
-- Les tests activent `test` avec `@ActiveProfiles("test")`.
+- Le profil `dev` est actif quand aucun n'est demandé. Pour un autre : `./mvnw spring-boot:run -Dspring-boot.run.profiles=…` ou `SPRING_PROFILES_ACTIVE`. Seul `dev` sait démarrer Postgres et RabbitMQ : un autre profil doit fournir ses propres connexions, ou s'ajouter à `dev` (`-Dspring-boot.run.profiles=dev,autre`).
+- Le jar de production n'embarque pas Docker Compose : lancé sans profil ni connexion, il refuse de démarrer au lieu de tourner en mode dev.
+- En `dev`, Spring lit aussi le `.env` : un port changé dans `.env` vaut pour Docker Compose et pour l'application.
+- Les tests activent `test` avec `@ActiveProfiles("test")`, et `./mvnw spring-boot:test-run` aussi.
 - Les réglages métier (clé `billetterie:`) sont lus par `BilletterieProperties`, typés et validés au démarrage : une valeur invalide empêche l'application de démarrer.
 - Aucun secret dans ces fichiers : les connexions à Postgres et RabbitMQ viennent de Docker Compose (dev) ou de Testcontainers (tests).
 

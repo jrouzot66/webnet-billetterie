@@ -2,6 +2,12 @@
 # Actif par défaut (voir spring.profiles.default dans application.yml).
 
 spring:
+  config:
+    # Lit aussi le .env du projet (celui de Docker Compose) comme source de propriétés :
+    # un port changé dans .env (ex. MAILPIT_SMTP_PORT) est vu à la fois par compose et par Spring.
+    # optional: pas d'erreur si le fichier est absent. [.properties] : format CLE=valeur.
+    import: optional:file:.env[.properties]
+
   docker:
     compose:
       # Au démarrage, Spring lance compose.yaml et se connecte tout seul à Postgres et RabbitMQ
@@ -14,7 +20,8 @@ spring:
   mail:
     # Mailpit capture tous les emails envoyés (interface : http://localhost:8025).
     # Pas de connexion automatique pour Mailpit : hôte et port sont donnés à la main.
-    # ${VAR:défaut} : variable d'environnement, sinon valeur par défaut (≈ %env(default::VAR)% de Symfony).
+    # ${VAR:défaut} : valeur lue dans l'environnement ou le .env importé, sinon défaut
+    # (≈ %env(default::VAR)% de Symfony).
     host: localhost
     port: ${MAILPIT_SMTP_PORT:1025}
 
