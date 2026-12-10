@@ -39,6 +39,11 @@ cp .env.example .env        # identifiants locaux, jamais commités
 
 Postgres écoute sur 5433 et non 5432 pour cohabiter avec un autre Postgres local. En profil `dev`, l'application envoie ses emails à Mailpit.
 
+## API
+
+- **Swagger UI** (profil `dev` uniquement) : http://localhost:8080/swagger-ui.html, description OpenAPI sur `/v3/api-docs` (≈ NelmioApiDocBundle). Absent en test et en production.
+- **Erreurs** : toutes au format ProblemDetail (RFC 9457, `application/problem+json`), par `ApiExceptionHandler`. Le domaine lève `NotFoundException` (404), `ConflictException` (409) ou `BusinessRuleViolationException` (422) ; un corps invalide donne 400 avec la liste des champs dans `errors`.
+
 ## Configuration et profils
 
 | Fichier | Rôle | Équivalent Symfony |

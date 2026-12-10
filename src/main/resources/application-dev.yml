@@ -25,6 +25,15 @@ spring:
     host: localhost
     port: ${MAILPIT_SMTP_PORT:1025}
 
+# Swagger UI sur http://localhost:8080/swagger-ui.html, description OpenAPI sur /v3/api-docs
+# (≈ /api/doc de NelmioApiDocBundle). Seulement en dev : en test et en production l'API ne publie
+# pas sa propre carte.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
 logging:
   level:
     # Logs détaillés pour notre propre code en développement (≈ niveau debug de Monolog).

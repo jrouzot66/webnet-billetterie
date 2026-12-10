@@ -39,6 +39,8 @@
 		<google-java-format.version>2.0.0</google-java-format.version>
 		<errorprone.version>2.53.0</errorprone.version>
 		<jacoco.version>0.8.16</jacoco.version>
+		<!-- Documentation OpenAPI + Swagger UI (WJ-16), hors du parent Boot -->
+		<springdoc.version>3.2.1</springdoc.version>
 	</properties>
 
 	<dependencies>
@@ -87,6 +89,14 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
+		<!-- Documentation de l'API au format OpenAPI, générée depuis les contrôleurs, et Swagger UI pour
+		     l'explorer (≈ NelmioApiDocBundle). Activée seulement en profil dev (application-dev.yml). -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>${springdoc.version}</version>
 		</dependency>
 
 		<!-- Génère à la compilation la description des clés de BilletterieProperties : l'IDE propose
