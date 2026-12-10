@@ -19,27 +19,23 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles("test")
 class BilletterieApplicationTests {
 
-	@Autowired
-	Environment environment;
+  @Autowired Environment environment;
 
-	@Autowired
-	BilletterieProperties properties;
+  @Autowired BilletterieProperties properties;
 
-	@Test
-	void contextLoads() {
-	}
+  @Test
+  void contextLoads() {}
 
-	@Test
-	void utiliseLeProfilTestEtPasLeProfilDev() {
-		assertThat(environment.getActiveProfiles()).containsExactly("test");
-	}
+  @Test
+  void utiliseLeProfilTestEtPasLeProfilDev() {
+    assertThat(environment.getActiveProfiles()).containsExactly("test");
+  }
 
-	@Test
-	void lesReglagesMetierSontLusEtSurchargesParLeProfilTest() {
-		// 2s vient de application-test.yml, qui surcharge les 10m de application.yml
-		assertThat(properties.holdDuration()).isEqualTo(Duration.ofSeconds(2));
-		// non surchargé : la valeur commune s'applique
-		assertThat(properties.mail().from()).isEqualTo("billetterie@webnet.local");
-	}
-
+  @Test
+  void lesReglagesMetierSontLusEtSurchargesParLeProfilTest() {
+    // 2s vient de application-test.yml, qui surcharge les 10m de application.yml
+    assertThat(properties.holdDuration()).isEqualTo(Duration.ofSeconds(2));
+    // non surchargé : la valeur commune s'applique
+    assertThat(properties.mail().from()).isEqualTo("billetterie@webnet.local");
+  }
 }
