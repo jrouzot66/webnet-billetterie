@@ -8,18 +8,37 @@ Application de billetterie d'événements en **Java 21 / Spring Boot 4.2**, cons
 ## Prérequis
 
 - Java 21 (`java -version`)
-- Docker (tests d'intégration via Testcontainers)
+- Docker (services de développement via `compose.yaml`, tests d'intégration via Testcontainers)
 
 Maven n'est pas à installer : le projet embarque son wrapper `./mvnw`.
+
+## Premier lancement
+
+```sh
+cp .env.example .env        # identifiants locaux, jamais commités
+./mvnw spring-boot:run      # démarre aussi Postgres, RabbitMQ et Mailpit via Docker Compose
+```
 
 ## Commandes
 
 | Commande | Rôle | Équivalent Symfony |
 |---|---|---|
 | `./mvnw verify` | compile et lance tous les tests | `composer install` + `phpunit` |
-| `./mvnw spring-boot:test-run` | démarre l'application avec Postgres et RabbitMQ en conteneurs jetables (Docker requis) | `symfony serve` |
+| `./mvnw spring-boot:run` | démarre l'application et les services de `compose.yaml` | `symfony serve` + `docker compose up` |
+| `./mvnw spring-boot:test-run` | démarre l'application avec des conteneurs jetables (données perdues à l'arrêt) | — |
+| `docker compose up -d` / `down` | démarre / arrête les services à la main | idem |
 
-> `./mvnw spring-boot:run` ne fonctionne pas encore : la base et RabbitMQ de développement arrivent avec Docker Compose (WJ-10) et la configuration des profils (WJ-11). D'ici là, utiliser `spring-boot:test-run`.
+## Services de développement
+
+| Service | Accès (port par défaut) | Variable du port | Identifiants |
+|---|---|---|---|
+| PostgreSQL 16 | `localhost:5433` | `POSTGRES_PORT` | voir `.env` |
+| RabbitMQ (administration) | http://localhost:15672 | `RABBITMQ_UI_PORT` | voir `.env` |
+| Mailpit (emails capturés) | http://localhost:8025 | `MAILPIT_UI_PORT` | — |
+
+Postgres écoute sur 5433 et non 5432 pour cohabiter avec un autre Postgres local. L'envoi des emails de l'application vers Mailpit sera configuré avec les profils (WJ-11).
+
+Postgres et RabbitMQ n'appliquent les identifiants de `.env` qu'au premier démarrage : pour les changer ensuite, `docker compose down -v` (efface les données).
 
 ## Règles de contribution
 
