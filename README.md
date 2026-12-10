@@ -30,13 +30,15 @@ cp .env.example .env        # identifiants locaux, jamais commités
 
 ## Services de développement
 
-| Service | Accès | Identifiants |
-|---|---|---|
-| PostgreSQL 16 | `localhost:5433` | voir `.env` |
-| RabbitMQ (administration) | http://localhost:15672 | voir `.env` |
-| Mailpit (emails capturés) | http://localhost:8025 | — |
+| Service | Accès (port par défaut) | Variable du port | Identifiants |
+|---|---|---|---|
+| PostgreSQL 16 | `localhost:5433` | `POSTGRES_PORT` | voir `.env` |
+| RabbitMQ (administration) | http://localhost:15672 | `RABBITMQ_UI_PORT` | voir `.env` |
+| Mailpit (emails capturés) | http://localhost:8025 | `MAILPIT_UI_PORT` | — |
 
-Postgres écoute sur 5433 et non 5432 pour cohabiter avec un autre Postgres local ; tous les ports se changent dans `.env`.
+Postgres écoute sur 5433 et non 5432 pour cohabiter avec un autre Postgres local. L'envoi des emails de l'application vers Mailpit sera configuré avec les profils (WJ-11).
+
+Postgres et RabbitMQ n'appliquent les identifiants de `.env` qu'au premier démarrage : pour les changer ensuite, `docker compose down -v` (efface les données).
 
 ## Règles de contribution
 

@@ -135,8 +135,9 @@
 		<!-- Support Docker Compose (WJ-10) : au démarrage, Spring lit compose.yaml, lance les services
 		     (docker compose up), attend qu'ils soient prêts et se connecte tout seul à Postgres et RabbitMQ
 		     en lisant les ports et identifiants des conteneurs. Aucune URL de connexion à écrire.
-		     Désactivé automatiquement pendant les tests (Testcontainers prend le relais).
-		     optional=true : jamais embarqué dans le jar de production. -->
+		     Coupé automatiquement sous JUnit, et à la main dans TestBilletterieApplication (spring-boot:test-run) :
+		     dans les deux cas, Testcontainers prend le relais.
+		     Le plugin spring-boot-maven-plugin l'exclut du jar de production (excludeDockerCompose, actif par défaut). -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-docker-compose</artifactId>

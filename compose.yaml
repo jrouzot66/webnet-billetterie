@@ -5,6 +5,7 @@
 # (dépendance spring-boot-docker-compose). À la main : `docker compose up -d`.
 #
 # Les identifiants viennent de .env (non commité) : copier .env.example vers .env avant le premier lancement.
+# Toute commande docker compose (même `down`) exige ce .env.
 # Les ports ne sont ouverts que sur 127.0.0.1 : les services ne sont pas joignables depuis le réseau local.
 
 name: webnet-billetterie
@@ -24,7 +25,9 @@ services:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
       # $$ : le $ est passé tel quel au conteneur (variable lue dans le conteneur, pas par compose)
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      # -h 127.0.0.1 : test en TCP, comme l'application. Sans -h, pg_isready passe par le socket Unix
+      # et répond « prêt » pendant le serveur temporaire de la première initialisation.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -32,6 +35,9 @@ services:
   # Transport de messages (≈ transport AMQP de Symfony Messenger, voir ADR-004)
   rabbitmq:
     image: rabbitmq:4-management-alpine
+    # RabbitMQ range ses données dans un dossier nommé d'après le hostname : un nom fixe est nécessaire
+    # pour retrouver files et messages après un `docker compose down` / `up`.
+    hostname: rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Copier .env.example vers .env}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Copier .env.example vers .env}
@@ -48,6 +54,7 @@ services:
       start_period: 20s
 
   # Capture des emails envoyés en dev (≈ MailHog / Mailcatcher). Interface web sur le port 8025.
+  # Spring ne s'y branche pas tout seul : la configuration SMTP (spring.mail.*) arrive avec WJ-11.
   mailpit:
     image: axllent/mailpit:v1.34
     ports:
