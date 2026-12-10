@@ -20,6 +20,8 @@ class SwaggerDevSecurity {
   @Bean
   WebSecurityCustomizer swaggerUiSansAuthentification() {
     return web ->
-        web.ignoring().requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**");
+        web.ignoring()
+            .requestMatchers(
+                "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/v3/api-docs.yaml");
   }
 }
