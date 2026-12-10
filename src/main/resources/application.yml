@@ -1,0 +1,40 @@
+# Configuration commune à tous les environnements (≈ config/packages/*.yaml de Symfony).
+# Les fichiers application-{profil}.yml surchargent ces valeurs quand le profil est actif
+# (≈ config/packages/{env}/*.yaml). Les secrets n'apparaissent jamais ici : ils viennent de
+# l'environnement (variables, .env lu par Docker Compose), comme le .env.local de Symfony.
+
+spring:
+  application:
+    # Nom de l'application : apparaît dans les logs et les métriques.
+    name: billetterie
+
+  profiles:
+    # Profil utilisé quand aucun n'est demandé (≈ APP_ENV=dev par défaut dans .env).
+    # Sans danger en production : le support Docker Compose n'est pas dans le jar, donc un jar lancé
+    # sans SPRING_PROFILES_ACTIVE n'a aucune base et refuse de démarrer, au lieu de tourner en dev.
+    default: dev
+
+  jpa:
+    hibernate:
+      # Le schéma est géré uniquement par Flyway (src/main/resources/db/migration).
+      # Hibernate vérifie seulement au démarrage que les entités correspondent aux tables :
+      # une migration oubliée fait échouer le démarrage. (≈ doctrine:schema:validate à chaque boot)
+      ddl-auto: validate
+    # Pas de session Hibernate ouverte pendant toute la requête HTTP : les chargements paresseux
+    # hors transaction échouent tout de suite au lieu de générer des requêtes N+1 cachées.
+    open-in-view: false
+
+  docker:
+    compose:
+      # Le lancement automatique de compose.yaml n'est voulu qu'en développement :
+      # coupé ici, rallumé dans application-dev.yml.
+      enabled: false
+
+# Réglages métier de l'application, lus par la classe BilletterieProperties
+# (@ConfigurationProperties ≈ paramètres de services.yaml injectés dans un service, mais typés et validés).
+billetterie:
+  # Durée pendant laquelle des places réservées restent bloquées sans paiement (format ISO-8601 ou 10m).
+  hold-duration: 10m
+  mail:
+    # Adresse d'expéditeur des emails envoyés aux clients (billets, confirmations).
+    from: billetterie@webnet.local
