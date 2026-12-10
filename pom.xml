@@ -4,7 +4,8 @@
   Maven y lit : l'identité du projet, ses dépendances, et comment le construire (plugins).
   Commandes utiles (via le wrapper, pas besoin d'installer Maven) :
     ./mvnw verify            compile, lance les tests, vérifie (≈ composer install + phpunit)
-    ./mvnw spring-boot:run   démarre l'application (≈ symfony serve)
+    ./mvnw spring-boot:test-run   démarre l'application avec Postgres/RabbitMQ en conteneurs (≈ symfony serve)
+    (./mvnw spring-boot:run marchera une fois Docker Compose et les profils en place : WJ-10, WJ-11)
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
