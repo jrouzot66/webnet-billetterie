@@ -4,8 +4,7 @@
   Maven y lit : l'identité du projet, ses dépendances, et comment le construire (plugins).
   Commandes utiles (via le wrapper, pas besoin d'installer Maven) :
     ./mvnw verify            compile, lance les tests, vérifie (≈ composer install + phpunit)
-    ./mvnw spring-boot:test-run   démarre l'application avec Postgres/RabbitMQ en conteneurs (≈ symfony serve)
-    (./mvnw spring-boot:run marchera une fois Docker Compose et les profils en place : WJ-10, WJ-11)
+    ./mvnw spring-boot:run   démarre l'application ; lance aussi compose.yaml (Postgres, RabbitMQ, Mailpit) (≈ symfony serve)
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -131,6 +130,18 @@
 			<groupId>org.springframework.modulith</groupId>
 			<artifactId>spring-modulith-runtime</artifactId>
 			<scope>runtime</scope>
+		</dependency>
+
+		<!-- Support Docker Compose (WJ-10) : au démarrage, Spring lit compose.yaml, lance les services
+		     (docker compose up), attend qu'ils soient prêts et se connecte tout seul à Postgres et RabbitMQ
+		     en lisant les ports et identifiants des conteneurs. Aucune URL de connexion à écrire.
+		     Désactivé automatiquement pendant les tests (Testcontainers prend le relais).
+		     optional=true : jamais embarqué dans le jar de production. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-docker-compose</artifactId>
+			<scope>runtime</scope>
+			<optional>true</optional>
 		</dependency>
 
 		<!-- ===== Dépendances de test (scope test ≈ "require-dev") ===== -->

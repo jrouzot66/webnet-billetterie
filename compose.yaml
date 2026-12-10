@@ -1,0 +1,65 @@
+# Services dont dépend l'application en développement (WJ-10).
+# L'application elle-même tourne sur le poste (./mvnw spring-boot:run), comme `symfony serve`.
+#
+# Démarrage : rien à faire, Spring Boot lance ce fichier tout seul au démarrage de l'application
+# (dépendance spring-boot-docker-compose). À la main : `docker compose up -d`.
+#
+# Les identifiants viennent de .env (non commité) : copier .env.example vers .env avant le premier lancement.
+# Les ports ne sont ouverts que sur 127.0.0.1 : les services ne sont pas joignables depuis le réseau local.
+
+name: webnet-billetterie
+
+services:
+
+  # Base de données principale (voir ADR-001)
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Copier .env.example vers .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Copier .env.example vers .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copier .env.example vers .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # $$ : le $ est passé tel quel au conteneur (variable lue dans le conteneur, pas par compose)
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Transport de messages (≈ transport AMQP de Symfony Messenger, voir ADR-004)
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Copier .env.example vers .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Copier .env.example vers .env}
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672" # interface d'administration
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+  # Capture des emails envoyés en dev (≈ MailHog / Mailcatcher). Interface web sur le port 8025.
+  mailpit:
+    image: axllent/mailpit:v1.34
+    ports:
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# Volumes nommés : les données survivent à `docker compose down` (mais pas à `down -v`)
+volumes:
+  postgres-data:
+  rabbitmq-data:

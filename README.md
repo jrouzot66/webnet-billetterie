@@ -8,18 +8,35 @@ Application de billetterie d'événements en **Java 21 / Spring Boot 4.2**, cons
 ## Prérequis
 
 - Java 21 (`java -version`)
-- Docker (tests d'intégration via Testcontainers)
+- Docker (services de développement via `compose.yaml`, tests d'intégration via Testcontainers)
 
 Maven n'est pas à installer : le projet embarque son wrapper `./mvnw`.
+
+## Premier lancement
+
+```sh
+cp .env.example .env        # identifiants locaux, jamais commités
+./mvnw spring-boot:run      # démarre aussi Postgres, RabbitMQ et Mailpit via Docker Compose
+```
 
 ## Commandes
 
 | Commande | Rôle | Équivalent Symfony |
 |---|---|---|
 | `./mvnw verify` | compile et lance tous les tests | `composer install` + `phpunit` |
-| `./mvnw spring-boot:test-run` | démarre l'application avec Postgres et RabbitMQ en conteneurs jetables (Docker requis) | `symfony serve` |
+| `./mvnw spring-boot:run` | démarre l'application et les services de `compose.yaml` | `symfony serve` + `docker compose up` |
+| `./mvnw spring-boot:test-run` | démarre l'application avec des conteneurs jetables (données perdues à l'arrêt) | — |
+| `docker compose up -d` / `down` | démarre / arrête les services à la main | idem |
 
-> `./mvnw spring-boot:run` ne fonctionne pas encore : la base et RabbitMQ de développement arrivent avec Docker Compose (WJ-10) et la configuration des profils (WJ-11). D'ici là, utiliser `spring-boot:test-run`.
+## Services de développement
+
+| Service | Accès | Identifiants |
+|---|---|---|
+| PostgreSQL 16 | `localhost:5433` | voir `.env` |
+| RabbitMQ (administration) | http://localhost:15672 | voir `.env` |
+| Mailpit (emails capturés) | http://localhost:8025 | — |
+
+Postgres écoute sur 5433 et non 5432 pour cohabiter avec un autre Postgres local ; tous les ports se changent dans `.env`.
 
 ## Règles de contribution
 
