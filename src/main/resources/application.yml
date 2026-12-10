@@ -24,12 +24,9 @@ spring:
     # hors transaction échouent tout de suite au lieu de générer des requêtes N+1 cachées.
     open-in-view: false
 
-  mvc:
-    problemdetails:
-      # Les erreurs gérées par Spring MVC (route inconnue, méthode non permise, JSON illisible…)
-      # sont renvoyées au format ProblemDetail (RFC 9457, application/problem+json) au lieu de la page
-      # d'erreur par défaut. Nos propres exceptions passent par ApiExceptionHandler, au même format.
-      enabled: true
+  # Pas de spring.mvc.problemdetails.enabled : ce réglage n'active le handler ProblemDetail de Spring
+  # que s'il n'en existe aucun. Ici, ApiExceptionHandler (qui étend ResponseEntityExceptionHandler)
+  # renvoie déjà toutes les erreurs, celles de Spring MVC comprises, au format ProblemDetail.
 
   docker:
     compose:
