@@ -34,6 +34,11 @@
 		<java.version>21</java.version>
 		<!-- Spring Modulith n'est pas géré par le parent Boot : on fixe sa version ici (dernière stable) -->
 		<spring-modulith.version>2.2.0</spring-modulith.version>
+		<!-- Outils de qualité (WJ-13), hors du parent Boot : versions fixées ici -->
+		<spotless.version>3.12.0</spotless.version>
+		<google-java-format.version>2.0.0</google-java-format.version>
+		<errorprone.version>2.53.0</errorprone.version>
+		<jacoco.version>0.8.16</jacoco.version>
 	</properties>
 
 	<dependencies>
@@ -240,21 +245,108 @@
 
 	<build>
 		<plugins>
-			<!-- Fournit spring-boot:run, et empaquette l'appli en un seul jar exécutable -->
-			<!-- Déclare explicitement le générateur de métadonnées de configuration : à partir de Java 23,
-			     javac n'exécute plus les processeurs d'annotations trouvés seulement sur le classpath. -->
+			<!-- Compilation. Deux "plugins du compilateur" y sont déclarés explicitement (à partir de Java 23,
+			     javac n'exécute plus ceux trouvés seulement sur le classpath) :
+			     - le générateur de métadonnées de configuration (autocomplétion des clés billetterie.*) ;
+			     - Error Prone (WJ-13) : analyse statique branchée dans javac, qui transforme en erreurs de
+			       compilation des bugs classiques (equals mal écrit, résultat ignoré, format invalide…).
+			       ≈ PHPStan, mais exécuté à chaque compilation. Il a besoin d'accès internes au JDK,
+			       ouverts dans .mvn/jvm.config. -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
 				<configuration>
+					<compilerArgs>
+						<arg>-XDcompilePolicy=simple</arg>
+						<arg>--should-stop=ifError=FLOW</arg>
+						<arg>-XDaddTypeAnnotationsToSymbol=true</arg>
+						<arg>-Xplugin:ErrorProne</arg>
+					</compilerArgs>
 					<annotationProcessorPaths>
 						<path>
 							<groupId>org.springframework.boot</groupId>
 							<artifactId>spring-boot-configuration-processor</artifactId>
 						</path>
+						<path>
+							<groupId>com.google.errorprone</groupId>
+							<artifactId>error_prone_core</artifactId>
+							<version>${errorprone.version}</version>
+						</path>
 					</annotationProcessorPaths>
 				</configuration>
 			</plugin>
+
+			<!-- Format du code (WJ-13) : google-java-format. ≈ PHP-CS-Fixer.
+			     ./mvnw spotless:apply  reformate le code ;
+			     ./mvnw verify          échoue si un fichier est mal formaté (goal check, phase verify). -->
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>${spotless.version}</version>
+				<configuration>
+					<java>
+						<googleJavaFormat>
+							<version>${google-java-format.version}</version>
+						</googleJavaFormat>
+						<removeUnusedImports/>
+					</java>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- Couverture de tests (WJ-13). ≈ la couverture de PHPUnit avec un seuil minimal.
+			     prepare-agent : instrumente les tests ; report : target/site/jacoco/index.html ;
+			     check (phase verify) : échoue si un package "domain" est couvert à moins de 80 % des lignes. -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco.version}</version>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>check</id>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<rule>
+									<element>PACKAGE</element>
+									<includes>
+										<include>fr.webnet.billetterie.*.domain*</include>
+									</includes>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.80</minimum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- Fournit spring-boot:run, et empaquette l'appli en un seul jar exécutable -->
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>

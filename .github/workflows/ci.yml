@@ -1,0 +1,48 @@
+# Intégration continue (WJ-13) : sur chaque pull request et chaque push sur main,
+# GitHub lance une machine Ubuntu et exécute ./mvnw verify.
+# verify = compilation (avec Error Prone) + tests (Testcontainers démarre Postgres et RabbitMQ
+# dans le Docker du runner) + format (Spotless) + couverture du domaine (JaCoCo).
+# ≈ un workflow qui lance php-cs-fixer, phpstan et phpunit.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Un nouveau push sur la même PR annule la CI devenue obsolète.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Droits minimaux : la CI lit le code, elle n'écrit rien sur le dépôt.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # Nom du statut affiché sur la PR (et à exiger si la protection de main est activée).
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          # Cache du dépôt Maven local (~/.m2), clé = hash des pom.xml (≈ cache de vendor/ Composer).
+          cache: maven
+      - name: ./mvnw verify
+        run: ./mvnw -B verify
+      # Rapports téléchargeables depuis la page du run, même en cas d'échec.
+      - name: Rapports (tests, couverture, diagramme des modules)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+            target/spring-modulith-docs/
+          if-no-files-found: ignore

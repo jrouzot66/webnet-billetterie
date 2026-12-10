@@ -23,7 +23,8 @@ cp .env.example .env        # identifiants locaux, jamais commités
 
 | Commande | Rôle | Équivalent Symfony |
 |---|---|---|
-| `./mvnw verify` | compile et lance tous les tests | `composer install` + `phpunit` |
+| `./mvnw verify` | compile (avec Error Prone), lance tous les tests, vérifie le format et la couverture | `composer install` + `phpstan` + `phpunit` + `php-cs-fixer --dry-run` |
+| `./mvnw spotless:apply` | reformate le code (google-java-format) | `php-cs-fixer fix` |
 | `./mvnw spring-boot:run` | démarre l'application et les services de `compose.yaml` | `symfony serve` + `docker compose up` |
 | `./mvnw spring-boot:test-run` | démarre l'application avec des conteneurs jetables (données perdues à l'arrêt) | — |
 | `docker compose up -d` / `down` | démarre / arrête les services à la main | idem |
@@ -78,6 +79,16 @@ Ces règles sont vérifiées par des tests, pas par la discipline (≈ deptrac) 
 | `ArchitectureTests` | couches d'un module : le domaine ne dépend ni de Spring, ni de JPA, ni des autres couches (ArchUnit) |
 
 `./mvnw test` génère aussi le diagramme des modules dans `target/spring-modulith-docs/` (PlantUML).
+
+## Qualité et CI
+
+`./mvnw verify` échoue si l'un de ces contrôles échoue. La CI GitHub Actions (`.github/workflows/ci.yml`) lance la même commande sur chaque PR.
+
+| Outil | Contrôle | Équivalent Symfony |
+|---|---|---|
+| Spotless | format google-java-format (`./mvnw spotless:apply` pour corriger) | PHP-CS-Fixer |
+| Error Prone | bugs classiques détectés à la compilation | PHPStan |
+| JaCoCo | au moins 80 % des lignes des packages `domain` couvertes ; rapport dans `target/site/jacoco/` | couverture PHPUnit |
 
 ## Règles de contribution
 
