@@ -99,4 +99,9 @@ Ces règles sont vérifiées par des tests, pas par la discipline (≈ deptrac) 
 
 ## Règles de contribution
 
+**Fichiers de configuration verrouillés pour Claude** (WJ-14). `.claude/settings.json` interdit à Claude Code de modifier : `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/**`, `src/main/resources/application*.yml`, `src/test/resources/application*.yml`, `compose.yaml`, `.env*`, `.gitignore`, `.gitattributes`, `.editorconfig`, `.github/**`, `.claude/settings.json`, `.claude/settings.local.json`. Pour ces fichiers, Claude propose un diff expliqué et c'est le développeur qui l'applique. Le verrou ne s'applique qu'aux sessions Claude Code **lancées depuis ce dossier** (`cd ~/webnet-billetterie && claude`) et couvre les outils d'édition de fichiers, pas les commandes shell : pour celles-ci, c'est une règle de conduite.
+
+**Skill `ticket`** (WJ-15). Envoyer le lien d'un ticket WJ à Claude Code suffit : il clôt le ticket précédent si sa PR est fusionnée, puis déroule le cycle (branche, plan, code, tests, PR, Jira). Voir `.claude/skills/ticket/SKILL.md`.
+
+
 Une branche par ticket (`feature/WJ-xx-…`), une PR relue par `/ship`, aucune fusion tant que `/ship` ou la CI signalent une erreur. Détails : page « Conventions de travail » sur Confluence.
