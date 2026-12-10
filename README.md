@@ -55,6 +55,30 @@ Postgres écoute sur 5433 et non 5432 pour cohabiter avec un autre Postgres loca
 
 Postgres et RabbitMQ n'appliquent les identifiants de `.env` qu'au premier démarrage : pour les changer ensuite, `docker compose down -v` (efface les données).
 
+## Architecture
+
+Monolithe modulaire (Spring Modulith) : un module par sous-package de `fr.webnet.billetterie`, découpé en couches hexagonales.
+
+```
+fr.webnet.billetterie
+├── catalog / identity / booking / pricing / payment / ticketing / notification
+│   ├── (racine du module)  API publique : seule partie visible des autres modules
+│   ├── domain              Java pur, sans Spring ni JPA
+│   ├── application         cas d'usage, ports
+│   ├── infrastructure      JPA, RabbitMQ, clients externes
+│   └── web                 contrôleurs REST
+└── shared                  noyau partagé (Money, identifiants), ouvert à tous, ne dépend de personne
+```
+
+Ces règles sont vérifiées par des tests, pas par la discipline (≈ deptrac) :
+
+| Test | Vérifie |
+|---|---|
+| `ModularityTests` | frontières entre modules : pas d'accès aux classes internes d'un autre module, pas de cycle (Spring Modulith) |
+| `ArchitectureTests` | couches d'un module : le domaine ne dépend ni de Spring, ni de JPA, ni des autres couches (ArchUnit) |
+
+`./mvnw test` génère aussi le diagramme des modules dans `target/spring-modulith-docs/` (PlantUML).
+
 ## Règles de contribution
 
 Une branche par ticket (`feature/WJ-xx-…`), une PR relue par `/ship`, aucune fusion tant que `/ship` ou la CI signalent une erreur. Détails : page « Conventions de travail » sur Confluence.
