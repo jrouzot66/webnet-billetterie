@@ -84,6 +84,14 @@
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 
+		<!-- Génère à la compilation la description des clés de BilletterieProperties : l'IDE propose
+		     alors l'autocomplétion et la documentation des clés "billetterie.*" dans les fichiers yml. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-configuration-processor</artifactId>
+			<optional>true</optional>
+		</dependency>
+
 		<!-- Spring Modulith : modules métier, événements entre modules, outbox transactionnelle (voir ADR-002 / ADR-004) -->
 		<dependency>
 			<groupId>org.springframework.modulith</groupId>

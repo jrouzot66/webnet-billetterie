@@ -1,0 +1,16 @@
+# Profil "test" : tests automatisés (≈ config/packages/test/ et .env.test de Symfony).
+# Activé par @ActiveProfiles("test") sur les classes de test.
+# Placé dans src/test/resources : il n'est jamais embarqué dans le jar de l'application.
+#
+# Aucune URL de base ou de RabbitMQ ici : chaque suite de tests démarre ses propres conteneurs
+# jetables (Testcontainers) et @ServiceConnection y branche Spring. La base de dev n'est jamais touchée.
+
+spring:
+  docker:
+    compose:
+      # Ceinture et bretelles : Spring le coupe déjà tout seul sous JUnit.
+      enabled: false
+
+billetterie:
+  # Durée courte pour que les futurs tests d'expiration des réservations ne prennent pas 10 minutes.
+  hold-duration: 2s

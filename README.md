@@ -36,7 +36,20 @@ cp .env.example .env        # identifiants locaux, jamais commités
 | RabbitMQ (administration) | http://localhost:15672 | `RABBITMQ_UI_PORT` | voir `.env` |
 | Mailpit (emails capturés) | http://localhost:8025 | `MAILPIT_UI_PORT` | — |
 
-Postgres écoute sur 5433 et non 5432 pour cohabiter avec un autre Postgres local. L'envoi des emails de l'application vers Mailpit sera configuré avec les profils (WJ-11).
+Postgres écoute sur 5433 et non 5432 pour cohabiter avec un autre Postgres local. En profil `dev`, l'application envoie ses emails à Mailpit.
+
+## Configuration et profils
+
+| Fichier | Rôle | Équivalent Symfony |
+|---|---|---|
+| `src/main/resources/application.yml` | réglages communs à tous les environnements | `config/packages/*.yaml` |
+| `src/main/resources/application-dev.yml` | poste de dev : Docker Compose, Mailpit, logs détaillés | `config/packages/dev/` |
+| `src/test/resources/application-test.yml` | tests : conteneurs jetables, jamais la base de dev | `config/packages/test/` + `.env.test` |
+
+- Le profil `dev` est actif par défaut. Pour en choisir un autre : `./mvnw spring-boot:run -Dspring-boot.run.profiles=…` ou la variable `SPRING_PROFILES_ACTIVE`.
+- Les tests activent `test` avec `@ActiveProfiles("test")`.
+- Les réglages métier (clé `billetterie:`) sont lus par `BilletterieProperties`, typés et validés au démarrage : une valeur invalide empêche l'application de démarrer.
+- Aucun secret dans ces fichiers : les connexions à Postgres et RabbitMQ viennent de Docker Compose (dev) ou de Testcontainers (tests).
 
 Postgres et RabbitMQ n'appliquent les identifiants de `.env` qu'au premier démarrage : pour les changer ensuite, `docker compose down -v` (efface les données).
 

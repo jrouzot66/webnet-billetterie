@@ -54,7 +54,7 @@ services:
       start_period: 20s
 
   # Capture des emails envoyés en dev (≈ MailHog / Mailcatcher). Interface web sur le port 8025.
-  # Spring ne s'y branche pas tout seul : la configuration SMTP (spring.mail.*) arrive avec WJ-11.
+  # Spring ne s'y branche pas tout seul : hôte et port SMTP sont donnés dans application-dev.yml.
   mailpit:
     image: axllent/mailpit:v1.34
     ports:
