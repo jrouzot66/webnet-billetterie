@@ -11,9 +11,10 @@ on:
     branches: [main]
 
 # Un nouveau push sur la même PR annule la CI devenue obsolète.
-# Sur main, jamais : chaque commit fusionné garde une CI complète.
+# Sur main, jamais : chaque commit fusionné a son propre groupe (son SHA), donc sa CI complète,
+# même si une autre fusion arrive avant qu'elle ait démarré.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Droits minimaux : la CI lit le code, elle n'écrit rien sur le dépôt.

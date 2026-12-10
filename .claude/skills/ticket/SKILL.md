@@ -30,7 +30,7 @@ Avant de commencer un nouveau ticket (ou quand Julien dit que c'est fusionné), 
    - **Fusionnée** : vérifier que la tête fusionnée (`headRefOid`) est bien le dernier commit local de la branche. Si un commit local manque (poussé trop tard), le dire à Julien et le reprendre dans la prochaine PR. Puis :
      - Jira : transition `31` + commentaire de clôture (commit de fusion, critères remplis, ce qui reste éventuellement) ;
      - Confluence : une ligne dans le Journal d'apprentissage (voir « Écrire dans Confluence ») ;
-     - Git : `git switch main && git pull --ff-only && git branch -d <branche>` (`-d`, pas `-D` : git refuse si des commits ne sont pas fusionnés, c'est voulu).
+     - Git : `git switch main && git pull --ff-only && git branch -d <branche>` (`-d`, pas `-D` : git refuse si des commits ne sont pas fusionnés, c'est voulu). Ça marche parce que le dépôt fusionne par « merge commit » ; après un « squash » ou un « rebase merge », `-d` refuserait : vérifier alors que `headRefOid` est le dernier commit local, puis seulement utiliser `-D`.
    - **Ouverte** : le signaler et demander si on continue quand même. Ne pas la fusionner.
 
 ## 1. Lire et vérifier le ticket
