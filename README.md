@@ -90,6 +90,8 @@ Ces règles sont vérifiées par des tests, pas par la discipline (≈ deptrac) 
 | Error Prone | bugs classiques détectés à la compilation | PHPStan |
 | JaCoCo | au moins 80 % des lignes des packages `domain` couvertes ; rapport dans `target/site/jacoco/` | couverture PHPUnit |
 
+**IDE** : Error Prone a besoin d'accès internes au JDK, ouverts pour Maven dans `.mvn/jvm.config`. Si l'IDE compile lui-même (IntelliJ par défaut), il faut les lui donner aussi : *Settings → Build, Execution, Deployment → Compiler → Shared build process VM options*, y coller le contenu de `.mvn/jvm.config` sur une seule ligne. Autre solution : *Build Tools → Maven → Runner → Delegate IDE build/run actions to Maven*.
+
 ## Règles de contribution
 
 Une branche par ticket (`feature/WJ-xx-…`), une PR relue par `/ship`, aucune fusion tant que `/ship` ou la CI signalent une erreur. Détails : page « Conventions de travail » sur Confluence.

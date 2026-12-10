@@ -330,7 +330,10 @@
 								<rule>
 									<element>PACKAGE</element>
 									<includes>
-										<include>fr.webnet.billetterie.*.domain*</include>
+										<!-- Le package "domain" d'un module et ses sous-packages ; pas un package dont le nom
+										     commence seulement par "domain" (domainmapper…). -->
+										<include>fr.webnet.billetterie.*.domain</include>
+										<include>fr.webnet.billetterie.*.domain.*</include>
 									</includes>
 									<limits>
 										<limit>

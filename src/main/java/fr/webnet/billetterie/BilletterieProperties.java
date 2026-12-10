@@ -15,8 +15,8 @@ import org.springframework.validation.annotation.Validated;
  * ici typés (un {@link Duration}, pas une chaîne) et validés au démarrage : une valeur absente ou
  * invalide empêche l'application de démarrer au lieu de casser plus tard.
  *
- * <p>Un {@code record} Java est une classe immuable dont les champs sont déclarés entre parenthèses
- * : Spring remplit le constructeur avec les valeurs de la configuration.
+ * <p>Un {@code record} Java est une classe immuable dont les champs sont déclarés entre
+ * parenthèses. Spring remplit le constructeur avec les valeurs de la configuration.
  *
  * @param holdDuration durée de blocage des places réservées sans paiement
  * @param mail réglages des emails envoyés aux clients
