@@ -39,6 +39,11 @@ cp .env.example .env        # identifiants locaux, jamais commités
 
 Postgres écoute sur 5433 et non 5432 pour cohabiter avec un autre Postgres local. En profil `dev`, l'application envoie ses emails à Mailpit.
 
+## API
+
+- **Swagger UI** (profil `dev` uniquement) : http://localhost:8080/swagger-ui.html, description OpenAPI sur `/v3/api-docs` (≈ NelmioApiDocBundle). Absent en test et en production.
+- **Erreurs** : toutes au format ProblemDetail (RFC 9457, `application/problem+json`), par `ApiExceptionHandler`. Le domaine lève `NotFoundException` (404), `ConflictException` (409) ou `BusinessRuleViolationException` (422) ; un corps invalide donne 400 avec la liste des champs dans `errors`.
+
 ## Configuration et profils
 
 | Fichier | Rôle | Équivalent Symfony |
@@ -90,6 +95,13 @@ Ces règles sont vérifiées par des tests, pas par la discipline (≈ deptrac) 
 | Error Prone | bugs classiques détectés à la compilation | PHPStan |
 | JaCoCo | au moins 80 % des lignes des packages `domain` couvertes ; rapport dans `target/site/jacoco/` | couverture PHPUnit |
 
+**IDE** : Error Prone a besoin d'accès internes au JDK, ouverts pour Maven dans `.mvn/jvm.config`. Si l'IDE compile lui-même (IntelliJ par défaut), il faut les lui donner aussi : *Settings → Build, Execution, Deployment → Compiler → Shared build process VM options*, y coller le contenu de `.mvn/jvm.config` sur une seule ligne. Autre solution : *Build Tools → Maven → Runner → Delegate IDE build/run actions to Maven*.
+
 ## Règles de contribution
+
+**Fichiers de configuration verrouillés pour Claude** (WJ-14). `.claude/settings.json` interdit à Claude Code de modifier : `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/**`, `src/main/resources/application*.yml`, `src/test/resources/application*.yml`, `compose.yaml`, `.env*`, `.gitignore`, `.gitattributes`, `.editorconfig`, `.github/**`, `.claude/settings.json`, `.claude/settings.local.json`. Pour ces fichiers, Claude propose un diff expliqué et c'est le développeur qui l'applique. Le verrou ne s'applique qu'aux sessions Claude Code **lancées depuis ce dossier** (`cd ~/webnet-billetterie && claude`) et couvre les outils d'édition de fichiers, pas les commandes shell : pour celles-ci, c'est une règle de conduite.
+
+**Skill `ticket`** (WJ-15). Envoyer le lien d'un ticket WJ à Claude Code suffit : il clôt le ticket précédent si sa PR est fusionnée, puis déroule le cycle (branche, plan, code, tests, PR, Jira). Voir `.claude/skills/ticket/SKILL.md`.
+
 
 Une branche par ticket (`feature/WJ-xx-…`), une PR relue par `/ship`, aucune fusion tant que `/ship` ou la CI signalent une erreur. Détails : page « Conventions de travail » sur Confluence.

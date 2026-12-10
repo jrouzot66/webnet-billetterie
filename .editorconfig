@@ -1,0 +1,29 @@
+# Règles d'édition communes à tous les éditeurs (IntelliJ, VS Code… les lisent nativement).
+# Le format du Java est imposé par Spotless (google-java-format) ; ce fichier aligne l'éditeur dessus
+# et couvre les autres fichiers. ≈ le .editorconfig d'un projet Symfony.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# google-java-format : 2 espaces
+[*.java]
+indent_style = space
+indent_size = 2
+
+# pom.xml : tabulations, comme le fichier généré par Spring Initializr
+[*.xml]
+indent_style = tab
+
+[*.{yml,yaml,json}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cmd]
+end_of_line = crlf

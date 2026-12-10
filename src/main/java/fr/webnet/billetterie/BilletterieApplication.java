@@ -6,8 +6,8 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 /** Point d'entrée de l'application (≈ Kernel + public/index.php de Symfony). */
 @SpringBootApplication
-// Enregistre automatiquement les classes @ConfigurationProperties du projet (ex.
-// BilletterieProperties).
+// Enregistre automatiquement les classes @ConfigurationProperties du projet,
+// comme BilletterieProperties.
 @ConfigurationPropertiesScan
 public class BilletterieApplication {
 

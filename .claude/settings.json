@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Edit(/pom.xml)",
+      "Edit(/mvnw)",
+      "Edit(/mvnw.cmd)",
+      "Edit(/.mvn/**)",
+      "Edit(/src/main/resources/application*.yml)",
+      "Edit(/src/test/resources/application*.yml)",
+      "Edit(/compose.yaml)",
+      "Edit(/.env*)",
+      "Edit(/.gitignore)",
+      "Edit(/.gitattributes)",
+      "Edit(/.editorconfig)",
+      "Edit(/.github/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)"
+    ]
+  }
+}

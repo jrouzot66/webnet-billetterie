@@ -24,11 +24,26 @@ spring:
     # hors transaction échouent tout de suite au lieu de générer des requêtes N+1 cachées.
     open-in-view: false
 
+  mvc:
+    problemdetails:
+      # Les erreurs gérées par Spring MVC (route inconnue, méthode non permise, JSON illisible…)
+      # sont renvoyées au format ProblemDetail (RFC 9457, application/problem+json) au lieu de la page
+      # d'erreur par défaut. Nos propres exceptions passent par ApiExceptionHandler, au même format.
+      enabled: true
+
   docker:
     compose:
       # Le lancement automatique de compose.yaml n'est voulu qu'en développement :
       # coupé ici, rallumé dans application-dev.yml.
       enabled: false
+
+# Documentation OpenAPI (springdoc) : coupée par défaut, donc absente en test et en production.
+# Rallumée dans application-dev.yml.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 # Réglages métier de l'application, lus par la classe BilletterieProperties
 # (@ConfigurationProperties ≈ paramètres de services.yaml injectés dans un service, mais typés et validés).
