@@ -8,13 +8,12 @@ import org.springframework.boot.SpringApplication;
  */
 public class TestBilletterieApplication {
 
-	public static void main(String[] args) {
-		// Profil "test" (application-test.yml) : Docker Compose coupé, pas de Mailpit attendu,
-		// Postgres et RabbitMQ fournis par TestcontainersConfiguration.
-		SpringApplication.from(BilletterieApplication::main)
-			.with(TestcontainersConfiguration.class)
-			.withAdditionalProfiles("test")
-			.run(args);
-	}
-
+  public static void main(String[] args) {
+    // Profil "test" (application-test.yml) : Docker Compose coupé, pas de Mailpit attendu,
+    // Postgres et RabbitMQ fournis par TestcontainersConfiguration.
+    SpringApplication.from(BilletterieApplication::main)
+        .with(TestcontainersConfiguration.class)
+        .withAdditionalProfiles("test")
+        .run(args);
+  }
 }

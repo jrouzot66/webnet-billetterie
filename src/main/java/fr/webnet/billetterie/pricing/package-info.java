@@ -1,5 +1,6 @@
 /**
- * Module « Prix » : Calcul du prix par une chaîne de règles ordonnées : early bird, groupe, code promo, frais (E4).
+ * Module « Prix » : Calcul du prix par une chaîne de règles ordonnées : early bird, groupe, code
+ * promo, frais (E4).
  *
  * <p>Module Spring Modulith (≈ bounded context Symfony). Seules les classes publiques placées
  * directement dans ce package forment son API ; ses sous-packages sont internes et les autres

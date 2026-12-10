@@ -10,8 +10,8 @@ import org.testcontainers.utility.DockerImageName;
 /**
  * Conteneurs jetables démarrés pour les tests d'intégration.
  *
- * <p>{@code @ServiceConnection} branche automatiquement Spring sur le conteneur (URL, identifiants) :
- * aucune configuration de base de test à écrire à la main. Les images sont figées sur une version
+ * <p>{@code @ServiceConnection} branche automatiquement Spring sur le conteneur (URL, identifiants)
+ * : aucune configuration de base de test à écrire à la main. Les images sont figées sur une version
  * majeure pour que les tests ne changent pas de comportement du jour au lendemain.
  */
 @TestConfiguration(proxyBeanMethods = false)
