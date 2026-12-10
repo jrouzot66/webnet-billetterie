@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  pom.xml = l'équivalent de composer.json (+ une partie de ce que fait Symfony Flex).
+  Maven y lit : l'identité du projet, ses dépendances, et comment le construire (plugins).
+  Commandes utiles (via le wrapper, pas besoin d'installer Maven) :
+    ./mvnw verify            compile, lance les tests, vérifie (≈ composer install + phpunit)
+    ./mvnw spring-boot:test-run   démarre l'application avec Postgres/RabbitMQ en conteneurs (≈ symfony serve)
+    (./mvnw spring-boot:run marchera une fois Docker Compose et les profils en place : WJ-10, WJ-11)
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!--
+	  Le "parent" Spring Boot fixe les versions compatibles de toutes les librairies Spring
+	  et de leurs dépendances. C'est pour ça qu'on n'écrit presque aucune <version> plus bas.
+	  Équivalent Symfony : le "symfony/symfony" verrouillé par Flex (extra.symfony.require).
+	-->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+		<relativePath/>
+	</parent>
+
+	<!-- Identité du projet : groupId:artifactId ≈ "vendor/package" dans composer.json -->
+	<groupId>fr.webnet</groupId>
+	<artifactId>billetterie</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>billetterie</name>
+	<description>Billetterie d'événements - projet d'apprentissage Spring Boot</description>
+
+	<properties>
+		<!-- Version de Java ciblée (≈ "require": {"php": ">=8.3"}) -->
+		<java.version>21</java.version>
+		<!-- Spring Modulith n'est pas géré par le parent Boot : on fixe sa version ici (dernière stable) -->
+		<spring-modulith.version>2.2.0</spring-modulith.version>
+	</properties>
+
+	<dependencies>
+		<!-- ===== Dépendances de l'application (≈ "require") ===== -->
+
+		<!-- API REST : contrôleurs, JSON, serveur Tomcat embarqué (≈ symfony/framework-bundle + serializer) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<!-- Validation des entrées : @NotBlank, @Valid… (≈ symfony/validator) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<!-- ORM : JPA / Hibernate + Spring Data (≈ doctrine/orm) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<!-- Migrations SQL versionnées (≈ doctrine/migrations) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+		</dependency>
+		<!-- Messagerie RabbitMQ (≈ symfony/amqp-messenger) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-rabbitmq</artifactId>
+		</dependency>
+		<!-- Envoi d'emails (≈ symfony/mailer) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
+		<!-- Authentification / autorisation (≈ symfony/security-bundle) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<!-- Health checks et métriques : /actuator/health… -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
+		<!-- Spring Modulith : modules métier, événements entre modules, outbox transactionnelle (voir ADR-002 / ADR-004) -->
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-starter-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-starter-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-events-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-observability-api</artifactId>
+		</dependency>
+
+		<!-- ===== Dépendances utiles seulement à l'exécution (scope runtime) ===== -->
+
+		<!-- Pilote PostgreSQL (≈ extension pdo_pgsql) -->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-actuator</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<!-- Publication des événements Modulith vers RabbitMQ -->
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-events-amqp</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-observability-core</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-runtime</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- ===== Dépendances de test (scope test ≈ "require-dev") ===== -->
+
+		<!-- Outils de test par brique : JUnit 5, AssertJ, Mockito, tests de tranches (@WebMvcTest, @DataJpaTest…) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-rabbitmq-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- Tests Modulith : vérification des frontières de modules, scénarios d'événements -->
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- Testcontainers : vrais conteneurs Postgres / RabbitMQ jetables pendant les tests -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-testcontainers</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-postgresql</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-rabbitmq</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<!-- Import du "BOM" Modulith : aligne les versions de tous les modules spring-modulith-* -->
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.modulith</groupId>
+				<artifactId>spring-modulith-bom</artifactId>
+				<version>${spring-modulith.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<build>
+		<plugins>
+			<!-- Fournit spring-boot:run, et empaquette l'appli en un seul jar exécutable -->
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

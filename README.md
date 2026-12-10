@@ -17,8 +17,9 @@ Maven n'est pas à installer : le projet embarque son wrapper `./mvnw`.
 | Commande | Rôle | Équivalent Symfony |
 |---|---|---|
 | `./mvnw verify` | compile et lance tous les tests | `composer install` + `phpunit` |
-| `./mvnw spring-boot:run` | démarre l'application | `symfony serve` |
-| `./mvnw spring-boot:test-run` | démarre l'application avec Postgres et RabbitMQ en conteneurs | — |
+| `./mvnw spring-boot:test-run` | démarre l'application avec Postgres et RabbitMQ en conteneurs jetables (Docker requis) | `symfony serve` |
+
+> `./mvnw spring-boot:run` ne fonctionne pas encore : la base et RabbitMQ de développement arrivent avec Docker Compose (WJ-10) et la configuration des profils (WJ-11). D'ici là, utiliser `spring-boot:test-run`.
 
 ## Règles de contribution
 
